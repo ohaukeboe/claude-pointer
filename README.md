@@ -153,5 +153,11 @@ End-to-end tests need `firefox` and `geckodriver` on `PATH`. On NixOS:
 nix-shell -p firefox geckodriver --run 'npm run check'
 ```
 
+To check open pull requests together before you merge them, in a temporary clone:
+
+```bash
+bash scripts/check-prs.sh 12 14
+```
+
 Design documents live in `specs/001-element-comment-picker/` and
 `specs/002-no-channel-delivery/`.

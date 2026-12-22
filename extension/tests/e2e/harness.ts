@@ -105,7 +105,10 @@ export async function startHarness(): Promise<Harness> {
     )
     .setPreference("browser.shell.checkDefaultBrowser", false)
     .setPreference("datareporting.policy.dataSubmissionEnabled", false)
-    .setPreference("ui.prefersReducedMotion", 1);
+    .setPreference("ui.prefersReducedMotion", 1)
+    // The fixtures are local. A proxy from the environment that needs a login opens a prompt
+    // that blocks startup until the hook times out.
+    .setPreference("network.proxy.type", 0);
   options.setBinary(which("firefox"));
   options.enableBidi();
   // System access lets the harness open extension pages from chrome context (content
@@ -149,7 +152,11 @@ export async function startHarness(): Promise<Harness> {
     }, 5000);
     await driver.switchTo().window(handle);
     await driver.wait(
-      async () => (await driver.executeScript("return document.readyState")) === "complete",
+      // A new tab starts on about:blank, which is also "complete".
+      () =>
+        driver.executeScript<boolean>(
+          "return location.href !== 'about:blank' && document.readyState === 'complete'",
+        ),
       5000,
     );
     return handle;

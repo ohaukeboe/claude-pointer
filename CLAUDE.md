@@ -60,13 +60,16 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+npm run typecheck && npm run lint && npm test && npm run lint:ext
+# One browser test file, about 6 s. All nine take about 50 s; they must not run in parallel.
+nix-shell -p firefox geckodriver --run 'cd extension && npx vitest run --config vitest.e2e.config.ts us4'
+# Main plus open PRs (or uncommitted changes, with --with-local) in a temporary clone
+bash scripts/check-prs.sh 12 14
 ```
+
+- In the sandbox, `npm ci` needs `npm_config_cache="$TMPDIR/npm-cache"`, because `~/.npm` is read-only. `npm run lint` fails there on placeholder files such as `.bashrc` ("Unable to read file"). Use `npx eslint . && npx prettier --check <changed files>`, or `check-prs.sh --with-local`, which runs in a clone without them.
+- The repo has no CI. To check and merge PRs, use the `merge-prs` skill.
 
 ## Architecture Overview
 
