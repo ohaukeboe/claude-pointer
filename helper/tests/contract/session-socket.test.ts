@@ -1,5 +1,5 @@
 // Contract: specs/001-element-comment-picker/contracts/session-socket.md (real `channel` binary).
-import { existsSync, statSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { ChildProcess } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
@@ -98,6 +98,32 @@ describe("session socket (channel --no-push process)", () => {
     expect(await request(sock, { v: 1, type: "info" })).toMatchObject({
       session: { mode: "channel", watch: "off" },
     });
+  });
+
+  it("runs the --on-comment command once per batch, away from stdout", async () => {
+    const out = join(tempDir(), "ran");
+    const { sock, id, stdout } = await startChannelProcess([
+      ...["--no-push", "--on-comment", "sh", "-c"],
+      ...['echo noise; echo "$1" >> "$2"', "sh", "it's here", out],
+    ]);
+    expect(await request(sock, { v: 1, type: "info" })).toMatchObject({
+      session: { mode: "no-channel", watch: "waiting" },
+    });
+    const batch = makeBatch({ sessionId: id });
+    await request(sock, { v: 1, type: "deliver", batch });
+    await request(sock, { v: 1, type: "deliver", batch }); // a retry of the same batch
+    await waitFor(() => existsSync(out) && readFileSync(out, "utf8") !== "");
+    await new Promise((r) => setTimeout(r, 100));
+    expect(readFileSync(out, "utf8")).toBe("it's here\n");
+    expect(stdout()).toBe("");
+  });
+
+  it("keeps the comment when the --on-comment command does not exist", async () => {
+    const { sock, id } = await startChannelProcess(["--no-push", "--on-comment", "/no/such/cmd"]);
+    const batch = makeBatch({ sessionId: id });
+    await request(sock, { v: 1, type: "deliver", batch });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(await request(sock, { v: 1, type: "peek" })).toMatchObject({ ok: true, waiting: 1 });
   });
 
   it("answers deliver with status waiting and writes no channel notification", async () => {

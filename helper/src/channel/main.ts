@@ -1,5 +1,6 @@
 // `claude-pointer channel`: started by Claude Code as a stdio MCP server.
 
+import { spawn } from "node:child_process";
 import { basename } from "node:path";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { Session } from "../../../shared/types";
@@ -17,18 +18,35 @@ export function currentSession(procRoot = "/proc"): Session {
   };
 }
 
-/** `channel [--no-push]` (specs/002-no-channel-delivery/contracts/cli.md). */
-export function parseChannelArgs(args: string[]): { push: boolean } {
+/**
+ * `channel [--no-push [--on-comment <command> [args...]]]`
+ * (specs/002-no-channel-delivery/contracts/cli.md).
+ */
+export function parseChannelArgs(args: string[]): { push: boolean; onComment?: string[] } {
   let push = true;
-  for (const arg of args) {
+  for (const [i, arg] of args.entries()) {
     if (arg === "--no-push") push = false;
-    else throw new Error(`channel: unknown argument ${arg}`);
+    else if (arg === "--on-comment") {
+      const onComment = args.slice(i + 1);
+      if (onComment.length === 0) throw new Error("channel: --on-comment needs a command");
+      if (push) throw new Error("channel: --on-comment needs --no-push before it");
+      return { push, onComment };
+    } else throw new Error(`channel: unknown argument ${arg}`);
   }
   return { push };
 }
 
+/** Run the `--on-comment` command. A failure is only logged: the comment stays in the inbox. */
+function runOnComment([command, ...args]: string[]): void {
+  // stdout carries the MCP protocol, so the command must not write to it.
+  const child = spawn(command!, args, { stdio: ["ignore", "ignore", "inherit"] });
+  child.on("error", (e) => {
+    process.stderr.write(`claude-pointer: --on-comment failed: ${e.message}\n`);
+  });
+}
+
 export async function runChannel(args: string[] = []): Promise<void> {
-  const { push } = parseChannelArgs(args);
+  const { push, onComment } = parseChannelArgs(args);
   // Install shutdown handlers before the socket exists; a signal during start-up waits for
   // start-up to finish and then removes the socket.
   const starting = startChannel({
@@ -36,6 +54,7 @@ export async function runChannel(args: string[] = []): Promise<void> {
     dir: socketDir(),
     session: currentSession(),
     push,
+    onComment: onComment && (() => runOnComment(onComment)),
   });
   let closing = false;
   const shutdown = async () => {

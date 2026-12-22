@@ -26,6 +26,15 @@ describe("parseChannelArgs", () => {
     expect(parseChannelArgs(["--no-push"])).toEqual({ push: false });
   });
 
+  it("takes everything after --on-comment as the command", () => {
+    expect(parseChannelArgs(["--no-push", "--on-comment", "notify", "--no-push"])).toEqual({
+      push: false,
+      onComment: ["notify", "--no-push"],
+    });
+    expect(() => parseChannelArgs(["--no-push", "--on-comment"])).toThrow(/needs a command/);
+    expect(() => parseChannelArgs(["--on-comment", "notify"])).toThrow(/--no-push/);
+  });
+
   it("rejects unknown arguments", () => {
     expect(() => parseChannelArgs(["--nope"])).toThrow(/--nope/);
   });

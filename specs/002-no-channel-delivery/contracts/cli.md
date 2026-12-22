@@ -30,10 +30,14 @@ The user's own Claude Code settings are not touched.
 - `--no-channel`: `claude --mcp-config mcp-no-channel.json --settings settings.json [args...]`.
 - `--no-channel` is consumed only when it is the first argument; the rest go to `claude`.
 
-## `channel [--no-push]` (changed, internal)
+## `channel [--no-push [--on-comment <command> [args...]]]` (changed)
 
 Starts the MCP server (see [mcp-server.md](./mcp-server.md)). `--no-push` sets mode
 `no-channel`: no channel capability, no notifications.
+
+`--on-comment` runs the command, without a shell, each time a new batch enters the inbox. It
+needs `--no-push` before it and takes all arguments after it. The command gets no comment text
+or page data. If it fails, the comment stays in the inbox. `info` then reports `watch: waiting`.
 
 ## `wait --session <id>` (new)
 

@@ -15,7 +15,9 @@ Commands:
   claude [--no-channel] [args...]
                           Start Claude Code with claude-pointer; --no-channel for accounts
                           without channels (comments wait for /mcp__claude-pointer__comments)
-  channel [--no-push]     (internal) MCP server, started by Claude Code
+  channel [--no-push [--on-comment <command> [args...]]]
+                          MCP server, started by Claude Code or an ACP client;
+                          --on-comment runs a command when a comment arrives
   native-host             (internal) Firefox native messaging host
   wait --session <id>     (internal) Wait for a comment; Claude runs it in the background
   notice                  (internal) UserPromptSubmit hook: mention waiting comments

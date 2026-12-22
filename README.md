@@ -115,6 +115,52 @@ session ends before Claude reads its comments, the popup shows **Not picked up**
 Channel-mode sessions keep comments in the inbox too, so `/mcp__claude-pointer__comments` also
 works when a session was started without `--no-channel` by mistake.
 
+## ACP clients (agent-shell and others)
+
+Claude Code ignores development channels when an ACP client starts it, so use the server
+without channels. Any ACP client that lets you add a stdio MCP server can run
+`claude-pointer channel --no-push`. Ask the agent to "pick up comments" to read them.
+
+To make comments start a turn on their own, add `--on-comment <command> [args...]` at the end.
+The helper runs that command, without a shell, for each batch that arrives. The command gets no
+comment text; it must only make the client submit a prompt such as "pick up comments".
+
+For [agent-shell](https://github.com/xenodium/agent-shell) in Emacs, with `claude-pointer` on
+`PATH` and the Emacs server running:
+
+```elisp
+(defvar-local my/claude-pointer-id nil
+  "Identifies this shell to `my/claude-pointer-arrived'.")
+
+(defun my/claude-pointer-arrived (id)
+  "Ask the agent in the shell with ID to read its browser comments."
+  (when-let* ((buffer (seq-find (lambda (b)
+                                  (equal id (buffer-local-value 'my/claude-pointer-id b)))
+                                (buffer-list))))
+    (with-current-buffer buffer
+      (if (and (not (shell-maker-busy)) (agent-shell--input))
+          ;; Submitting now would also send the draft in the prompt.
+          (message "Browser comments wait for %s" (buffer-name))
+        (agent-shell-prompt-queue
+         "Call the claude-pointer tool `pick_up_comments` and act on the comments.")))
+    nil))
+
+(with-eval-after-load 'agent-shell
+  (add-to-list
+   'agent-shell-mcp-servers
+   `((name . "claude-pointer")
+     (command . "claude-pointer")
+     (args . ("channel" "--no-push" "--on-comment" "emacsclient" "--eval"
+              ,(lambda ()
+                 (setq my/claude-pointer-id (format-time-string "%s%N"))
+                 (format "(my/claude-pointer-arrived %S)" my/claude-pointer-id))))
+     (env . ()))))
+```
+
+If you have a draft in the prompt when a comment arrives, Emacs only shows a message and the
+comment waits. An agent that hosts several sessions in one process is not supported: sessions
+are told apart by the parent process.
+
 ## Security model
 
 - No TCP port is opened. Sessions listen on Unix sockets in a directory only your user can

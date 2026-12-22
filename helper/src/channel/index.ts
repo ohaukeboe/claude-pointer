@@ -36,6 +36,8 @@ export interface ChannelOptions {
   session: Session;
   /** Push batches as channel events (channel mode). False for `--no-push`. Default true. */
   push?: boolean;
+  /** Called after a new unpushed batch enters the inbox (`--on-comment`). */
+  onComment?: () => void;
   now?: () => number;
   setTimer?: SetTimer;
   /** Node binary and CLI path for the `wait` command `watch_comments` hands out. */
@@ -53,6 +55,7 @@ export async function startChannel({
   dir,
   session,
   push = true,
+  onComment,
   now = Date.now,
   setTimer,
   execPath = process.execPath,
@@ -91,7 +94,10 @@ export async function startChannel({
     if (added.kind === "full")
       return errorResponse("inbox-full", "Claude has 50 unread batches; ask it to pick them up.");
     if (added.kind === "added" && push) await server.notification(rendered.notification);
-    if (added.kind === "added" && !push) watch?.commentArrived();
+    if (added.kind === "added" && !push) {
+      watch?.commentArrived();
+      onComment?.();
+    }
     return answer(batch, added.receivedAt, added.pushed);
   };
 
@@ -100,7 +106,8 @@ export async function startChannel({
     session: () => ({
       ...session,
       mode: push ? "channel" : "no-channel",
-      watch: watch?.state() ?? "off",
+      // With `--on-comment` the client is told of every comment, so it always watches.
+      watch: onComment ? "waiting" : (watch?.state() ?? "off"),
     }),
     handlers: {
       deliver: onDeliver,
