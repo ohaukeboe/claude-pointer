@@ -74,6 +74,7 @@ export class Picker {
   private active = false;
   private paused = false;
   private frame = 0;
+  private moved = false;
   private lastX = 0;
   private lastY = 0;
   private lastDoc: Document | null = null;
@@ -115,6 +116,8 @@ export class Picker {
   }
 
   setHovered(el: Element | null): void {
+    // Drop a move that still waits for its frame: it is older than this choice.
+    this.moved = false;
     this.hovered = el;
     this.opts.onHover(el);
   }
@@ -126,10 +129,11 @@ export class Picker {
     // Duck-typed: nodes from iframes belong to another realm, so `instanceof` fails.
     const t = e.target as Partial<Node> | null;
     this.lastDoc = t?.nodeType === 9 ? (t as Document) : (t?.ownerDocument ?? null);
+    this.moved = true;
     if (this.frame) return;
     this.frame = this.opts.raf(() => {
       this.frame = 0;
-      if (!this.active || this.paused) return;
+      if (!this.moved || !this.active || this.paused) return;
       const doc = this.lastDoc && this.lastDoc.defaultView ? this.lastDoc : this.opts.win.document;
       const el = this.opts.hitTest(this.lastX, this.lastY, doc);
       if (el && this.opts.isOwnUi(el)) return;

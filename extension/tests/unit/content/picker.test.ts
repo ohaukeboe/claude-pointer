@@ -65,6 +65,21 @@ describe("Picker", () => {
     expect(t.picker.hovered).toBe($("#b"));
   });
 
+  it("keeps an element widened with the keyboard when a move is still waiting for its frame", () => {
+    const t = setup();
+    t.picker.start();
+    t.setHit($("#b"));
+    window.dispatchEvent(new MouseEvent("mousemove"));
+    t.flush();
+    window.dispatchEvent(new MouseEvent("mousemove"));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", altKey: true }));
+    t.flush();
+    expect(t.picker.hovered).toBe($("section"));
+    window.dispatchEvent(new MouseEvent("mousemove"));
+    t.flush();
+    expect(t.picker.hovered).toBe($("#b"));
+  });
+
   it("blocks page mouse/pointer events in the capture phase (FR-002)", () => {
     const t = setup();
     const pageHandler = vi.fn();
