@@ -57,7 +57,7 @@ If step 3 fails, stop: research R1 must be revisited before other work.
 ### S1 — Send one comment (US1)
 
 1. Run a dev server in the project (`npm run dev` → `http://localhost:5173`).
-2. Open the page, press the toolbar button (or `Ctrl+Shift+Y`).
+2. Open the page, press the toolbar button (or `Alt+Q`).
 3. Hover: elements get an outline and a label. Click a table.
 4. Type a comment, press **Send to Claude**.
 5. **Expect**: the first time, a session picker shows the suggested session `shelf`

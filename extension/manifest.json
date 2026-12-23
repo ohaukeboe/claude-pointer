@@ -40,7 +40,7 @@
   "commands": {
     "toggle-picker": {
       "suggested_key": {
-        "default": "Ctrl+Shift+Y"
+        "default": "Alt+Q"
       },
       "description": "Toggle element pick mode"
     }

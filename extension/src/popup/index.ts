@@ -176,7 +176,7 @@ async function render(): Promise<void> {
       "div",
       { class: "row" },
       el("h1", {}, "Claude Pointer"),
-      el("span", { class: "muted" }, "Ctrl+Shift+Y"),
+      el("span", { class: "muted" }, "Alt+Q"),
     ),
   ];
   if (!state.available) {
