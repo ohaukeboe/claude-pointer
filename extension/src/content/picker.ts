@@ -122,6 +122,11 @@ export class Picker {
     this.opts.onHover(el);
   }
 
+  private underCursor(): Element | null {
+    const doc = this.lastDoc && this.lastDoc.defaultView ? this.lastDoc : this.opts.win.document;
+    return this.opts.hitTest(this.lastX, this.lastY, doc);
+  }
+
   private readonly onMove = (e: MouseEvent): void => {
     if (this.paused) return;
     this.lastX = e.clientX;
@@ -134,8 +139,7 @@ export class Picker {
     this.frame = this.opts.raf(() => {
       this.frame = 0;
       if (!this.moved || !this.active || this.paused) return;
-      const doc = this.lastDoc && this.lastDoc.defaultView ? this.lastDoc : this.opts.win.document;
-      const el = this.opts.hitTest(this.lastX, this.lastY, doc);
+      const el = this.underCursor();
       if (el && this.opts.isOwnUi(el)) return;
       if (el !== this.hovered) this.setHovered(el);
     });
@@ -170,7 +174,9 @@ export class Picker {
       if (el !== body && el.parentElement) this.setHovered(el.parentElement);
     } else if (e.altKey && e.key === "ArrowDown") {
       swallow();
-      if (el.firstElementChild) this.setHovered(el.firstElementChild);
+      let child = this.underCursor();
+      while (child && child.parentElement !== el) child = child.parentElement;
+      if (child && !this.opts.isOwnUi(child)) this.setHovered(child);
     } else if (e.key === "Enter") {
       swallow();
       this.opts.onSelect(el);

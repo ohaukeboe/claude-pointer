@@ -141,10 +141,36 @@ describe("Picker", () => {
     key("ArrowUp");
     key("ArrowUp");
     expect(t.picker.hovered).toBe(document.body); // stops at body
+    t.setHit($("#b"));
     key("ArrowDown");
     expect(t.picker.hovered).toBe($("main"));
     key("Enter", false);
     expect(t.onSelect).toHaveBeenCalledWith($("main"));
+  });
+
+  it("moves with Alt+ArrowDown to the child under the cursor, not the first child", () => {
+    const t = setup(
+      `<main><p>first</p><section><i></i><button id="b">go</button></section></main>`,
+    );
+    const down = () =>
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true }));
+    t.picker.start();
+    t.setHit($("#b"));
+    t.picker.setHovered($("main"));
+    down();
+    expect(t.picker.hovered).toBe($("section"));
+    down();
+    expect(t.picker.hovered).toBe($("#b"));
+    down();
+    expect(t.picker.hovered).toBe($("#b")); // no child
+    t.picker.setHovered($("section"));
+    t.setHit($("section"));
+    down();
+    expect(t.picker.hovered).toBe($("section")); // the cursor is not over a child
+    t.picker.setHovered(document.body);
+    t.setHit(t.host);
+    down();
+    expect(t.picker.hovered).toBe(document.body); // never our own UI
   });
 
   it("hides picker keys from page handlers but lets other keys through", () => {

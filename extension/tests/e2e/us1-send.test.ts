@@ -33,10 +33,18 @@ describe("US1 send one comment", () => {
     const label = async () => (await h.ui("[data-role=outline-label]")).getText();
     expect(await label()).toBe("td");
     // Alt+ArrowUp widens the selection to the parent (FR-003): td -> tr -> tbody -> table.
-    for (let i = 0; i < 3; i++) {
-      await h.driver.actions().keyDown(Key.ALT).sendKeys(Key.ARROW_UP).keyUp(Key.ALT).perform();
-    }
+    const altKey3 = async (key: string) => {
+      for (let i = 0; i < 3; i++)
+        await h.driver.actions().keyDown(Key.ALT).sendKeys(key).keyUp(Key.ALT).perform();
+    };
+    const cell = await (await h.ui("[data-role=outline]")).getRect();
+    await altKey3(Key.ARROW_UP);
     expect(await label()).toBe("table.review-queue");
+    // Alt+ArrowDown goes back to the cell under the cursor, not to the first child.
+    await altKey3(Key.ARROW_DOWN);
+    expect(await label()).toBe("td");
+    expect(await (await h.ui("[data-role=outline]")).getRect()).toEqual(cell);
+    await altKey3(Key.ARROW_UP);
     const outlineRect = await (await h.ui("[data-role=outline]")).getRect();
     const tableRect = await table.getRect();
     expect(Math.abs(outlineRect.width - tableRect.width)).toBeLessThan(2);

@@ -74,8 +74,8 @@ and select `extension/dist/manifest.json`.
    channels, add `--no-channel` as the first argument.
 
 2. Open your site, then press **Alt+Q** (or the toolbar button → **Pick element**).
-3. Hover to highlight an element and click it. **Alt+↑** / **Alt+↓** select the parent or
-   child; **Enter** selects the highlighted element; **Esc** leaves pick mode.
+3. Hover to highlight an element and click it. **Alt+↑** / **Alt+↓** select the parent or the
+   child under the cursor; **Enter** selects the highlighted element; **Esc** leaves pick mode.
 4. Type the comment and choose **Send to Claude** (or **Ctrl+Enter**). **Add comment**
    (or **Alt+Enter**) keeps it as a numbered marker so you can send several comments together.
 
