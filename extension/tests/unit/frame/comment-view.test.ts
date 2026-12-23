@@ -63,6 +63,21 @@ describe("comment view (in the extension frame)", () => {
     expect(await sent("send")).toEqual({ type: "send", text: "x" });
   });
 
+  it("adds with Alt+Enter, but only when adding is allowed", async () => {
+    const altEnter = () =>
+      new KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true, cancelable: true });
+    const { textarea, sent } = await view({ allowAdd: true });
+    type(textarea, " x ");
+    textarea.dispatchEvent(altEnter());
+    expect(await sent("add")).toEqual({ type: "add", text: "x" });
+
+    const hidden = await view();
+    type(hidden.textarea, "x");
+    const ignored = altEnter();
+    hidden.textarea.dispatchEvent(ignored);
+    expect(ignored.defaultPrevented).toBe(false);
+  });
+
   it("blocks text over 10 000 chars with a message", async () => {
     const { textarea, q } = await view();
     type(textarea, "a".repeat(10_001));

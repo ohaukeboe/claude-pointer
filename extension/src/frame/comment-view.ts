@@ -128,6 +128,9 @@ export function createCommentView(port: MessagePort, doc: Document, mount: HTMLE
       } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         submit("send");
+      } else if (e.key === "Enter" && e.altKey && !add.hidden) {
+        e.preventDefault();
+        submit("add");
       }
     });
     send.addEventListener("click", () => submit("send"));

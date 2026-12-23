@@ -76,8 +76,8 @@ and select `extension/dist/manifest.json`.
 2. Open your site, then press **Alt+Q** (or the toolbar button → **Pick element**).
 3. Hover to highlight an element and click it. **Alt+↑** / **Alt+↓** select the parent or
    child; **Enter** selects the highlighted element; **Esc** leaves pick mode.
-4. Type the comment and choose **Send to Claude** (or **Ctrl+Enter**). **Add comment** keeps
-   it as a numbered marker so you can send several comments together.
+4. Type the comment and choose **Send to Claude** (or **Ctrl+Enter**). **Add comment**
+   (or **Alt+Enter**) keeps it as a numbered marker so you can send several comments together.
 
 The toolbar popup shows which session the current site sends to, lets you change it, and lists
 recent sends with their status.
